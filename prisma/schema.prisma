@@ -25,14 +25,18 @@ model User {
 }
 
 model Course {
-  id          String   @id @default(cuid())
-  slug        String   @unique
-  title       String
-  subtitle    String
-  description String
-  level       String
-  lessons     Lesson[]
-  createdAt   DateTime @default(now())
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  title        String
+  subtitle     String
+  description  String
+  level        String
+  durationWeeks Int?
+  syllabus     Json?
+  status       String   @default("published")
+  accent       String   @default("red")
+  lessons      Lesson[]
+  createdAt    DateTime @default(now())
 
   @@map("courses")
 }
