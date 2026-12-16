@@ -1,0 +1,45 @@
+services:
+  app:
+    build:
+      context: .
+    image: chinese-course-app
+    container_name: chinese-course-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    networks:
+      - hanyu-net
+    expose:
+      - "3000"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: chinese-course-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    depends_on:
+      - app
+    networks:
+      - hanyu-net
+
+networks:
+  hanyu-net:
+    name: hanyu-net
+    external: true
+
+volumes:
+  caddy_data:
+    name: hanyu_caddy_data
+    external: true
+  caddy_config:
+    name: hanyu_caddy_config
+    external: true
