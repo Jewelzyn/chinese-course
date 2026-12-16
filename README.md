@@ -40,11 +40,24 @@ npm run dev
 
 Открыть: **http://localhost:3000**
 
-### Продакшн-сборка
+### Продакшн-сборка (Docker на VPS)
+
+В корне лежат `Dockerfile` (multi-stage, Next.js standalone) и `docker-compose.yml`
+(приложение + Caddy с автоматическим HTTPS). Приложение подключается к контейнеру
+PostgreSQL через общую Docker-сеть `hanyu-net`.
 
 ```bash
-npm run build
-npm run start
+# На сервере в /opt/chinese-course (в .env заданы DATABASE_URL, AUTH_SECRET, DOMAIN)
+docker compose up -d --build
+docker compose exec -T app npx prisma migrate deploy
+docker compose exec -T app npx prisma db seed
+```
+
+Обновление кода на сервере:
+
+```bash
+git pull            # либо скачать архив main.tar.gz с GitHub
+docker compose up -d --build
 ```
 
 ### Полезные команды Prisma
