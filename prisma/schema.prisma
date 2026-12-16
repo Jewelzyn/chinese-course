@@ -1,0 +1,128 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ExerciseType {
+  CHOICE
+  FILL_BLANK
+}
+
+model User {
+  id             String           @id @default(cuid())
+  email          String           @unique
+  passwordHash   String
+  name           String
+  createdAt      DateTime         @default(now())
+  attempts       ExerciseAttempt[]
+  lessonProgress LessonProgress[]
+
+  @@map("users")
+}
+
+model Course {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  subtitle    String
+  description String
+  level       String
+  lessons     Lesson[]
+  createdAt   DateTime @default(now())
+
+  @@map("courses")
+}
+
+model Lesson {
+  id        String           @id @default(cuid())
+  courseId  String
+  course    Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  slug      String
+  order     Int
+  title     String
+  summary   String
+  theory    String
+  words     VocabularyItem[]
+  examples  ExampleSentence[]
+  exercises Exercise[]
+  progress  LessonProgress[]
+
+  @@unique([courseId, slug])
+  @@unique([courseId, order])
+  @@map("lessons")
+}
+
+model VocabularyItem {
+  id          String @id @default(cuid())
+  lessonId    String
+  lesson      Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  order       Int
+  chinese     String
+  pinyin      String
+  translation String
+
+  @@map("vocabulary_items")
+}
+
+model ExampleSentence {
+  id          String @id @default(cuid())
+  lessonId    String
+  lesson      Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  order       Int
+  chinese     String
+  pinyin      String
+  translation String
+
+  @@map("example_sentences")
+}
+
+model Exercise {
+  id          String            @id @default(cuid())
+  lessonId    String
+  lesson      Lesson            @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  order       Int
+  type        ExerciseType
+  question    String
+  options     String[]
+  answer      String
+  explanation String?
+  attempts    ExerciseAttempt[]
+
+  @@unique([lessonId, order])
+  @@map("exercises")
+}
+
+model ExerciseAttempt {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exerciseId String
+  exercise   Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  userAnswer String
+  isCorrect  Boolean
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([userId, exerciseId])
+  @@map("exercise_attempts")
+}
+
+model LessonProgress {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId    String
+  lesson      Lesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  completed   Boolean   @default(false)
+  score       Int       @default(0)
+  total       Int       @default(0)
+  completedAt DateTime?
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([userId, lessonId])
+  @@map("lesson_progress")
+}
